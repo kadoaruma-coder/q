@@ -1,0 +1,501 @@
+<!-- きのさんお誕生日おめでとうございます！絵も性格も大好きです。お身体に気をつけてください。 -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホでのピンチズームやダブルタップズームを防止 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>5.00秒チャレンジ！ - Happy Birthday きのさん</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    /* 画面全体のスクロール・ズーム・テキスト選択を徹底制御 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: manipulation;
+      background-color: #000000;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      color: #ffffff;
+    }
+
+    /* デジタルタイマー用フォント */
+    .timer-font {
+      font-family: 'Orbitron', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 背景の星空・パーティクル演出（立ち絵の黒背景が自然に溶け込むダーク基調） */
+    .bg-festive {
+      background: radial-gradient(circle at 25% 20%, rgba(56, 36, 94, 0.45) 0%, rgba(12, 14, 28, 0.85) 55%, #000000 100%);
+    }
+
+    /* 大成功時のキラキラ・紙吹雪アニメーション */
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg) scale(0.8);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105dvh) rotate(720deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      pointer-events: none;
+      z-index: 50;
+      animation: confettiFall linear forwards;
+    }
+
+    /* キャラクター立ち絵の切り替えトランジション */
+    @keyframes popIn {
+      0% {
+        transform: scale(0.94) translateY(8px);
+        opacity: 0.7;
+      }
+      100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .char-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 大成功バッジの輝き */
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(250, 204, 21, 0.55), inset 0 0 10px rgba(250, 204, 21, 0.3);
+      }
+      50% {
+        box-shadow: 0 0 32px rgba(250, 204, 21, 0.9), inset 0 0 16px rgba(250, 204, 21, 0.5);
+      }
+    }
+
+    .great-success-glow {
+      animation: pulseGlow 1.4s infinite ease-in-out;
+    }
+
+    /* タップ時の波紋エフェクト */
+    @keyframes tapRipple {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.75;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.4);
+        opacity: 0;
+      }
+    }
+
+    .ripple {
+      position: fixed;
+      width: 90px;
+      height: 90px;
+      border-radius: 9999px;
+      border: 3px solid rgba(251, 191, 36, 0.8);
+      pointer-events: none;
+      z-index: 40;
+      animation: tapRipple 0.5s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-festive flex flex-col justify-between relative">
+
+  <!-- 紙吹雪コンテナ -->
+  <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- 上部エリア：タイトル＆固定のお祝いメッセージ -->
+  <header class="w-full pt-3 px-3 sm:px-5 z-20 shrink-0">
+    <div class="max-w-lg mx-auto flex flex-col gap-2">
+      <!-- ゲームタイトルバー -->
+      <div class="flex items-center justify-between bg-white/10 backdrop-blur-md border border-amber-400/30 rounded-2xl px-3.5 py-2 shadow-lg">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎂</span>
+          <h1 class="text-sm sm:text-base font-black tracking-wider text-amber-300">
+            5.00秒ピッタリチャレンジ！
+          </h1>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40">
+          誤差 ±0.05秒
+        </span>
+      </div>
+
+      <!-- 固定の誕生日メッセージ（常時表示・吹き出しなし） -->
+      <div class="bg-gradient-to-r from-indigo-950/90 via-purple-950/85 to-slate-950/90 border border-pink-400/40 rounded-2xl px-4 py-2.5 shadow-md">
+        <p class="text-xs sm:text-sm leading-relaxed font-bold text-pink-100 tracking-wide">
+          きのさん<br>
+          お誕生日おめでとうございます！<br>
+          素敵な一年になりますように<br>
+          <span class="inline-block w-full text-right text-amber-300 mt-0.5">加戸</span>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインゲームエリア（画面タップでスタート／ストップ） -->
+  <main id="tap-area" class="flex-1 w-full max-w-lg mx-auto relative flex items-center justify-between px-3 sm:px-5 pb-4 pt-2 cursor-pointer overflow-hidden">
+    
+    <!-- 左側：タイマー・判定結果・操作パネル -->
+    <section class="w-[54%] sm:w-[52%] h-full flex flex-col justify-center gap-3 z-20 pr-1">
+      
+      <!-- 目標タイム表示 -->
+      <div class="bg-white/5 border border-white/15 rounded-2xl px-3 py-2 text-center backdrop-blur-sm">
+        <div class="text-[11px] font-bold text-slate-300 tracking-wider">目標タイム</div>
+        <div class="timer-font text-xl sm:text-2xl font-black text-amber-300">5.00<span class="text-xs font-sans ml-1 text-amber-200">秒</span></div>
+      </div>
+
+      <!-- メインデジタルタイマー -->
+      <div id="timer-card" class="bg-slate-900/90 border-2 border-indigo-400/50 rounded-3xl px-3 py-4 sm:py-5 text-center shadow-2xl transition-all duration-200">
+        <div id="state-label" class="text-xs font-extrabold tracking-widest text-cyan-300 mb-1">
+          READY
+        </div>
+        <div class="flex items-baseline justify-center">
+          <span id="timer-display" class="timer-font text-4xl sm:text-5xl font-black text-white tracking-tight">0.00</span>
+          <span class="text-sm sm:text-base font-bold text-slate-300 ml-1">秒</span>
+        </div>
+        <!-- 誤差表示（停止後に表示） -->
+        <div id="diff-display" class="text-xs font-bold text-slate-400 mt-1.5 h-4">
+          誤差 ±0.05秒以内で大成功！
+        </div>
+      </div>
+
+      <!-- 判定結果＆リトライ／タップ案内エリア -->
+      <div class="min-h-[108px] flex flex-col justify-center items-center gap-2.5">
+        <!-- 判定バッジ（大成功！ / 失敗…） -->
+        <div id="result-badge" class="hidden w-full py-2.5 px-2 rounded-2xl text-center font-black text-2xl sm:text-3xl tracking-wider shadow-lg">
+        </div>
+
+        <!-- リトライボタン（結果表示時に出現） -->
+        <button id="retry-btn" type="button" class="hidden w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-slate-950 font-black text-base sm:text-lg shadow-lg shadow-orange-500/30 border-2 border-amber-200 transition-transform cursor-pointer">
+          もう一度挑戦！
+        </button>
+
+        <!-- 待機中・プレイ中のタップ案内 -->
+        <div id="tap-guide" class="w-full py-3.5 px-3 rounded-2xl bg-indigo-600/30 border border-indigo-400/40 text-center">
+          <p id="tap-guide-text" class="text-sm sm:text-base font-black text-white animate-pulse">
+            画面をタップしてスタート！
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 右側：キャラクター立ち絵エリア（画面右に配置） -->
+    <aside class="w-[46%] sm:w-[48%] h-full flex items-end justify-end relative pointer-events-none select-none">
+      <!-- 背景の光輪アクセント（大成功時に強く光る） -->
+      <div id="char-aura" class="absolute bottom-6 right-2 w-44 h-64 sm:w-52 sm:h-72 rounded-full bg-indigo-500/15 blur-2xl transition-all duration-500"></div>
+      
+      <!-- 立ち絵画像（1枚目: 待機・プレイ中 / 2枚目: 失敗 / 3枚目: 大成功） -->
+      <img
+        id="character-img"
+        src="38433.png"
+        alt="キャラクター立ち絵"
+        class="relative z-10 max-h-[92%] w-auto max-w-full object-contain object-bottom drop-shadow-[0_0_12px_rgba(0,0,0,0.9)]"
+      />
+    </aside>
+
+  </main>
+
+  <script>
+    /**
+     * 誕生日プレゼント用ミニゲーム：5.00秒ジャストストップ
+     * サウンド・BGMなし / スマホ縦画面・誤タップズーム防止対応
+     */
+
+    // 画像パス定義（1枚目: 待機・プレイ中 / 2枚目: 失敗 / 3枚目: 大成功）
+    const CHAR_IMAGES = {
+      DEFAULT: '38433.png', // 1枚目：待機・プレイ中
+      FAIL: '38435.png',    // 2枚目：失敗
+      SUCCESS: '38434.png'  // 3枚目：大成功
+    };
+
+    // ゲーム定数
+    const TARGET_TIME = 5.00;      // 目標タイム（秒）
+    const TOLERANCE = 0.05;        // 許容誤差（±0.05秒）
+
+    // ゲーム状態管理
+    // 'IDLE': 待機中, 'RUNNING': カウントアップ中, 'FINISHED': 判定完了
+    let gameState = 'IDLE';
+    let startTime = 0;
+    let elapsedSeconds = 0;
+    let animationFrameId = null;
+
+    // DOM要素の取得
+    const tapArea = document.getElementById('tap-area');
+    const timerCard = document.getElementById('timer-card');
+    const stateLabel = document.getElementById('state-label');
+    const timerDisplay = document.getElementById('timer-display');
+    const diffDisplay = document.getElementById('diff-display');
+    const resultBadge = document.getElementById('result-badge');
+    const retryBtn = document.getElementById('retry-btn');
+    const tapGuide = document.getElementById('tap-guide');
+    const tapGuideText = document.getElementById('tap-guide-text');
+    const characterImg = document.getElementById('character-img');
+    const charAura = document.getElementById('char-aura');
+    const confettiContainer = document.getElementById('confetti-container');
+
+    // 画像の事前読み込み（切り替え時のチラつき防止）
+    Object.values(CHAR_IMAGES).forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
+    /**
+     * キャラクター立ち絵を切り替える関数
+     * @param {string} src - 画像URL
+     */
+    function setCharacterImage(src) {
+      if (characterImg.getAttribute('src') !== src) {
+        characterImg.setAttribute('src', src);
+        characterImg.classList.remove('char-pop');
+        // リフローを強制してアニメーションを再発火
+        void characterImg.offsetWidth;
+        characterImg.classList.add('char-pop');
+      }
+    }
+
+    /**
+     * タップ位置に波紋エフェクトを表示
+     */
+    function createTapRipple(clientX, clientY) {
+      if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple';
+      ripple.style.left = `${clientX}px`;
+      ripple.style.top = `${clientY}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => {
+        ripple.remove();
+      }, 520);
+    }
+
+    /**
+     * 大成功時の紙吹雪エフェクトを生成
+     */
+    function launchConfetti() {
+      clearConfetti();
+      const colors = ['#fbbf24', '#f472b6', '#38bdf8', '#a78bfa', '#34d399', '#ffffff'];
+      const shapes = ['rounded-sm', 'rounded-full'];
+
+      for (let i = 0; i < 48; i++) {
+        const piece = document.createElement('div');
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+        const left = Math.random() * 100;
+        const duration = 2.0 + Math.random() * 2.2;
+        const delay = Math.random() * 0.6;
+        const width = 7 + Math.random() * 7;
+        const height = 7 + Math.random() * 10;
+
+        piece.className = `confetti-piece ${shape}`;
+        piece.style.left = `${left}vw`;
+        piece.style.width = `${width}px`;
+        piece.style.height = `${height}px`;
+        piece.style.backgroundColor = color;
+        piece.style.animationDuration = `${duration}s`;
+        piece.style.animationDelay = `${delay}s`;
+
+        confettiContainer.appendChild(piece);
+      }
+    }
+
+    /**
+     * 紙吹雪をクリア
+     */
+    function clearConfetti() {
+      confettiContainer.innerHTML = '';
+    }
+
+    /**
+     * タイマー更新ループ（requestAnimationFrameで高精度に計測）
+     */
+    function updateTimer() {
+      if (gameState !== 'RUNNING') return;
+
+      const now = performance.now();
+      elapsedSeconds = (now - startTime) / 1000;
+      timerDisplay.textContent = elapsedSeconds.toFixed(2);
+
+      animationFrameId = requestAnimationFrame(updateTimer);
+    }
+
+    /**
+     * ゲームスタート処理
+     */
+    function startGame() {
+      gameState = 'RUNNING';
+      startTime = performance.now();
+      elapsedSeconds = 0;
+
+      // UIをプレイ中状態に更新
+      setCharacterImage(CHAR_IMAGES.DEFAULT);
+      stateLabel.textContent = 'COUNTING...';
+      stateLabel.className = 'text-xs font-extrabold tracking-widest text-amber-300 mb-1';
+      timerCard.className = 'bg-slate-900/95 border-2 border-amber-400 rounded-3xl px-3 py-4 sm:py-5 text-center shadow-2xl transition-all duration-150';
+      timerDisplay.className = 'timer-font text-4xl sm:text-5xl font-black text-amber-300 tracking-tight';
+      diffDisplay.textContent = '5.00秒でタップして止めよう！';
+      diffDisplay.className = 'text-xs font-bold text-amber-200/80 mt-1.5 h-4';
+
+      resultBadge.classList.add('hidden');
+      retryBtn.classList.add('hidden');
+      tapGuide.classList.remove('hidden');
+      tapGuide.className = 'w-full py-3.5 px-3 rounded-2xl bg-amber-500/25 border border-amber-400/60 text-center';
+      tapGuideText.textContent = 'ここをタップしてストップ！';
+      tapGuideText.className = 'text-sm sm:text-base font-black text-amber-200';
+
+      charAura.className = 'absolute bottom-6 right-2 w-44 h-64 sm:w-52 sm:h-72 rounded-full bg-amber-500/20 blur-2xl transition-all duration-300';
+
+      animationFrameId = requestAnimationFrame(updateTimer);
+    }
+
+    /**
+     * ゲームストップ＆判定処理
+     */
+    function stopGame() {
+      gameState = 'FINISHED';
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+
+      // 停止瞬間の正確な経過時間を確定
+      const finalTime = (performance.now() - startTime) / 1000;
+      // 表示上の2桁小数に合わせた誤差判定（表示が 4.95〜5.05 なら必ず大成功になるよう丸め誤差を考慮）
+      const roundedDisplayTime = Number(finalTime.toFixed(2));
+      const diff = roundedDisplayTime - TARGET_TIME;
+      const absDiff = Math.abs(diff);
+
+      timerDisplay.textContent = roundedDisplayTime.toFixed(2);
+      stateLabel.textContent = 'RESULT';
+
+      // 誤差テキスト整形
+      const sign = diff > 0 ? '+' : '';
+      const diffText = absDiff === 0 ? '誤差 ±0.00秒（神業！）' : `目標との誤差: ${sign}${diff.toFixed(2)}秒`;
+      diffDisplay.textContent = diffText;
+
+      // タップ案内を隠して結果とリトライボタンを表示
+      tapGuide.classList.add('hidden');
+      resultBadge.classList.remove('hidden');
+      retryBtn.classList.remove('hidden');
+
+      // 誤差 0.05秒以内なら「大成功！」
+      if (absDiff <= TOLERANCE + 1e-9) {
+        // 3枚目の立ち絵（大成功）に切り替え
+        setCharacterImage(CHAR_IMAGES.SUCCESS);
+
+        resultBadge.textContent = '大成功！';
+        resultBadge.className = 'w-full py-2.5 px-2 rounded-2xl text-center font-black text-2xl sm:text-3xl tracking-wider bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 text-slate-950 border-2 border-white great-success-glow';
+
+        timerCard.className = 'bg-slate-900/95 border-2 border-yellow-300 rounded-3xl px-3 py-4 sm:py-5 text-center shadow-2xl great-success-glow';
+        timerDisplay.className = 'timer-font text-4xl sm:text-5xl font-black text-yellow-300 tracking-tight';
+        stateLabel.className = 'text-xs font-extrabold tracking-widest text-yellow-300 mb-1';
+        diffDisplay.className = 'text-xs font-extrabold text-yellow-200 mt-1.5 h-4';
+
+        charAura.className = 'absolute bottom-6 right-2 w-48 h-72 sm:w-56 sm:h-80 rounded-full bg-yellow-400/35 blur-2xl transition-all duration-500';
+        launchConfetti();
+      } else {
+        // 2枚目の立ち絵（失敗）に切り替え
+        setCharacterImage(CHAR_IMAGES.FAIL);
+
+        resultBadge.textContent = '失敗…';
+        resultBadge.className = 'w-full py-2.5 px-2 rounded-2xl text-center font-black text-2xl sm:text-3xl tracking-wider bg-slate-800/95 text-rose-400 border-2 border-rose-500/60 shadow-lg';
+
+        timerCard.className = 'bg-slate-900/95 border-2 border-rose-500/60 rounded-3xl px-3 py-4 sm:py-5 text-center shadow-2xl';
+        timerDisplay.className = 'timer-font text-4xl sm:text-5xl font-black text-rose-400 tracking-tight';
+        stateLabel.className = 'text-xs font-extrabold tracking-widest text-rose-400 mb-1';
+        diffDisplay.className = 'text-xs font-bold text-rose-200 mt-1.5 h-4';
+
+        charAura.className = 'absolute bottom-6 right-2 w-44 h-64 sm:w-52 sm:h-72 rounded-full bg-rose-600/25 blur-2xl transition-all duration-500';
+      }
+    }
+
+    /**
+     * リトライ（初期待機状態へリセット）
+     */
+    function resetGame() {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      clearConfetti();
+
+      gameState = 'IDLE';
+      elapsedSeconds = 0;
+
+      // 1枚目の立ち絵（待機・プレイ中）に戻す
+      setCharacterImage(CHAR_IMAGES.DEFAULT);
+
+      stateLabel.textContent = 'READY';
+      stateLabel.className = 'text-xs font-extrabold tracking-widest text-cyan-300 mb-1';
+      timerDisplay.textContent = '0.00';
+      timerDisplay.className = 'timer-font text-4xl sm:text-5xl font-black text-white tracking-tight';
+      timerCard.className = 'bg-slate-900/90 border-2 border-indigo-400/50 rounded-3xl px-3 py-4 sm:py-5 text-center shadow-2xl transition-all duration-200';
+      diffDisplay.textContent = '誤差 ±0.05秒以内で大成功！';
+      diffDisplay.className = 'text-xs font-bold text-slate-400 mt-1.5 h-4';
+
+      resultBadge.classList.add('hidden');
+      retryBtn.classList.add('hidden');
+      tapGuide.classList.remove('hidden');
+      tapGuide.className = 'w-full py-3.5 px-3 rounded-2xl bg-indigo-600/30 border border-indigo-400/40 text-center';
+      tapGuideText.textContent = '画面をタップしてスタート！';
+      tapGuideText.className = 'text-sm sm:text-base font-black text-white animate-pulse';
+
+      charAura.className = 'absolute bottom-6 right-2 w-44 h-64 sm:w-52 sm:h-72 rounded-full bg-indigo-500/15 blur-2xl transition-all duration-500';
+    }
+
+    /**
+     * タップ／クリックの統一ハンドラ（レスポンス最優先のため pointerdown を使用）
+     */
+    tapArea.addEventListener('pointerdown', (e) => {
+      // リトライボタン押下時はメインエリアのタップ判定を行わない
+      if (e.target.closest('#retry-btn')) {
+        return;
+      }
+
+      createTapRipple(e.clientX, e.clientY);
+
+      if (gameState === 'IDLE') {
+        startGame();
+      } else if (gameState === 'RUNNING') {
+        stopGame();
+      }
+    });
+
+    // リトライボタンのイベント処理
+    retryBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
+
+    retryBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetGame();
+    });
+
+    // スマホでのピンチ操作や2本指ズーム・スクロールを防止
+    document.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+    });
+  </script>
+</body>
+</html>
